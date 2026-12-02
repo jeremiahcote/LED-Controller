@@ -50,7 +50,7 @@ seconds after saying "Navi" on its own.
 
 "Computer" and "PC" are interchangeable in all PC commands.
 - "Navi, cancel" → cancels a pending PC shutdown and any remaining flash
-- "Navi, lockdown" → ignores every voice command (lights, PC, cancel, all of it)
+- "Navi, lockdown" / "Navi, lock controls" → ignores every voice command (lights, PC, cancel, all of it)
   until someone says "Navi, unlock controls". Meant for when someone else is in
   the room and shouldn't be able to touch anything by voice; it isn't itself
   passphrase-protected, so anyone who knows Navi can lift it. The web page has

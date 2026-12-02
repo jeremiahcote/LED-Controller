@@ -89,6 +89,7 @@ PC_SHUTDOWN_PAIRS = [("shut", "down"), ("turn", "off")]
 # Not password protected: it's meant to block casual use, not a determined
 # adversary, and the point is it's quick to say.
 LOCKDOWN_WORD = "lockdown"
+LOCK_CONTROLS_WORDS = ("lock", "controls")
 UNLOCK_CONTROLS_WORDS = ("unlock", "controls")
 # Set while locked down. Shared with the web page, which can show and flip it.
 VOICE_LOCKED = threading.Event()
@@ -173,6 +174,7 @@ _GRAMMAR_WORDS = (
     + FILLERS
     + PC_WORDS
     + PC_ON_WORDS
+    + list(LOCK_CONTROLS_WORDS)
     + list(UNLOCK_CONTROLS_WORDS)
     + ["shut"]
     + list(TARGETS)
@@ -231,7 +233,9 @@ def parse(text):
     if "cancel" in words:
         return ("cancel",)
 
-    if LOCKDOWN_WORD in words:
+    # "lock controls" doesn't collide with "unlock controls": the recognizer
+    # returns "unlock" as its own word, which isn't "lock".
+    if LOCKDOWN_WORD in words or all(w in words for w in LOCK_CONTROLS_WORDS):
         return ("lockdown",)
 
     if any(w in words for w in PC_WORDS):
