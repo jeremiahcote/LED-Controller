@@ -167,10 +167,18 @@ def start(submit, get_state, wake_pc, set_voice_lock, colors, port=PORT):
             if path == "/api/lights":
                 target = TARGETS.get(str(body.get("target", "both")).lower())
                 power = str(body.get("power", "on")).lower()
-                if target is None or power not in ("on", "off"):
+                if target is None or power not in ("on", "off", "toggle"):
                     self._send(HTTPStatus.BAD_REQUEST,
-                               {"error": "target must be both/bed/wall, power on/off"})
+                               {"error": "target must be both/bed/wall, power on/off/toggle"})
                     return
+                if power == "toggle":
+                    # One-button control (an NFC tag, a Shortcut): anything lit
+                    # in the target means the tap turns things off.
+                    strips = get_state()["strips"]
+                    names = [n for n, t in TARGETS.items()
+                             if n != "both" and (target == "both" or t == target)]
+                    lit = any(strips.get(n, {}).get("power") == "on" for n in names)
+                    power = "off" if lit else "on"
                 if power == "off":
                     rgb = (0, 0, 0)
                 elif "color" in body:

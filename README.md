@@ -80,12 +80,21 @@ Every API call needs the token stored on the Pi at `~/.config/navi/web_token`
 | Request | Body |
 |---|---|
 | `GET /api/state` | — (strip states incl. `last_rgb`, `pc_on`, `shutdown_pending`, `shutdown_seconds_left`, color names) |
-| `POST /api/lights` | `{"target": "both"\|"bed"\|"wall", "power": "on"\|"off", "color": "cyan"}` (`color` optional, or `[r, g, b]`) |
+| `POST /api/lights` | `{"target": "both"\|"bed"\|"wall", "power": "on"\|"off"\|"toggle", "color": "cyan"}` (`color` optional, or `[r, g, b]`; `toggle` turns off if anything in the target is lit) |
 | `POST /api/pc` | `{"action": "on"\|"shutdown"\|"cancel"}` |
 | `POST /api/lock` | `{"locked": true\|false}` (same as "Navi, lockdown" / "Navi, unlock controls") |
 
 For an iPhone Shortcut, use **Get Contents of URL**: method POST, header
 `Authorization: Bearer <token>`, request body JSON as above.
+
+### NFC tag
+
+Any NFC tag works as a light switch, including write-locked ones (a LEGO
+Dimensions toy tag, part 18602, was used here) -- iOS triggers on the tag's ID
+and nothing is written to it. In Shortcuts: **Automation -> New -> NFC -> Scan**
+the tag, then add **Get Contents of URL** posting `{"target": "both", "power":
+"toggle"}` to `/api/lights`, and turn off "Ask Before Running". The phone needs
+the home Wi-Fi or Tailscale; the Pi does the Bluetooth.
 
 ### Your own artwork
 
